@@ -157,6 +157,17 @@ paths:
       description: |
         Returns a page of the user's items, newest first (by creation time).
         A page past the last one is an empty `items` list, not an error.
+
+        With `sort=rating`, items are ordered by rating: highest first by
+        default, lowest first with `order=asc`. Items without a rating come
+        after all rated items in both directions. Items with the same rating,
+        and the items without a rating, are newest first in both directions.
+        The status filter picks the items; the sort orders them. Sorting does
+        not change `totalItems`.
+
+        An unknown `sort` or `order` value (values are case-sensitive), a
+        repeated `sort` or `order`, or `order` without `sort` answers 400 with
+        the parameter as the key in `errors`.
       operationId: listMedia
       security:
         - sessionCookie: []
@@ -166,6 +177,23 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: >-
+            Sort by this field. Without it, the list is newest first. Unrated
+            items come last; ties are newest first.
+          schema:
+            type: string
+            enum: [rating]
+        - name: order
+          in: query
+          description: >-
+            Sort direction: `desc` is highest rating first, `asc` is lowest
+            rating first. Allowed only with `sort`; `desc` when left out.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
         - name: page
           in: query
           description: Page number, from 1.

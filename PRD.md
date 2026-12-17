@@ -12,7 +12,7 @@ Each account belongs to one person who keeps their own list. Users never see eac
 
 - **Account**: register (logs the user in at once), log in, log out, see the current user.
 - **Media items**: create, read, update, delete an item. An item has a title, a type, a status, a rating and a completion date.
-- **List**: the user's items, newest first, paginated, with an optional filter by status.
+- **List**: the user's items, newest first, paginated, with an optional filter by status and an optional sort by rating.
 
 No other features are planned.
 
@@ -31,6 +31,8 @@ No other features are planned.
 ### List
 
 - Page size is 1–100 items, 20 by default. A page past the last one is empty, not an error.
+- **Sort by rating** is opt-in (`sort=rating`); without it the list is newest first. The direction (`order`) is `desc` (highest first) by default or `asc` (lowest first). Items without a rating come last in both directions. Items with the same rating, and the items without a rating, are newest first. The sort works with the status filter and pagination and does not change the totals.
+- **Invalid list options**: an unknown sort field or direction, a value in a different case, a repeated parameter, or a direction without a sort field is a 400. The server never ignores an invalid value.
 
 ### Accounts and sessions
 

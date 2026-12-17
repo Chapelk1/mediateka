@@ -1,6 +1,6 @@
 # Spec: Sort the media list by rating
 
-Status: in progress (see `ROADMAP.md`).
+Status: done (see `ROADMAP.md`).
 
 ## Goal
 
@@ -55,12 +55,14 @@ Done when:
 - Filtering by rating (for example, only items rated 4 or 5).
 - Any change to the default list order or to the status filter.
 
-## Open questions
+## Decisions
 
-- **Names and values**: the query parameter names and their accepted values for the sort field and the direction. They are part of the public API.
-- **Direction without sort field**: when the client sends a direction but does not ask to sort by rating, is that a 400, or is the direction ignored?
-- **Explicit default order**: can the client ask for the default order (newest first) through the sort option, or does only leaving the option out give it?
-- **Case of values**: is a value in a different case (for example, `Rating`) accepted, or is it a 400?
-- **Repeated parameter**: when the same sort parameter appears twice in the query, is that a 400, or does one of the values win?
-- **Response shape**: does the response state which sort it applied, or does it stay exactly as today?
-- **PRD.md**: `PRD.md` lists the list features and says "No other features are planned". Should the sort option and its rules be added to the List section and the Features list?
+Confirmed on 2026-12-17.
+
+- **Names and values**: `sort=rating` picks the sort field; `order=desc` (highest first) or `order=asc` (lowest first) picks the direction. `order` defaults to `desc`.
+- **Direction without sort field**: a 400 with `order` as the key in `errors`.
+- **Explicit default order**: not available; only leaving `sort` out gives newest first. `sort` accepts only `rating`.
+- **Case of values**: values are case-sensitive; `Rating` or `DESC` is a 400.
+- **Repeated parameter**: a 400 with the parameter as the key in `errors`.
+- **Response shape**: unchanged.
+- **PRD.md**: the sort option and its rules are in the Features list and the List section.

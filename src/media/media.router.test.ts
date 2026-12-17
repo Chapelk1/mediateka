@@ -161,6 +161,119 @@ describe("GET /media", () => {
   });
 });
 
+describe("GET /media sorted by rating", () => {
+  // Created in this order, so the last one is the newest.
+  async function createItems(
+    items: { title: string; status?: string; rating?: number }[],
+  ): Promise<void> {
+    for (const item of items) {
+      await agent.post("/media").send({ type: "book", ...item });
+    }
+  }
+
+  function titles(res: request.Response): string[] {
+    return (res.body as { items: { title: string }[] }).items.map(
+      (item) => item.title,
+    );
+  }
+
+  const mixedItems = [
+    { title: "Rated 3 old", status: "completed", rating: 3 },
+    { title: "Planned", status: "planned" },
+    { title: "Rated 5", status: "completed", rating: 5 },
+    { title: "Completed unrated", status: "completed" },
+    { title: "Rated 3 new", status: "completed", rating: 3 },
+    { title: "Rated 1", status: "completed", rating: 1 },
+  ];
+
+  it("lists the highest rating first by default, unrated last", async () => {
+    await createItems(mixedItems);
+
+    const res = await agent.get("/media?sort=rating");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual([
+      "Rated 5",
+      "Rated 3 new",
+      "Rated 3 old",
+      "Rated 1",
+      "Completed unrated",
+      "Planned",
+    ]);
+  });
+
+  it("lists the lowest rating first with order=asc, unrated last", async () => {
+    await createItems(mixedItems);
+
+    const res = await agent.get("/media?sort=rating&order=asc");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual([
+      "Rated 1",
+      "Rated 3 new",
+      "Rated 3 old",
+      "Rated 5",
+      "Completed unrated",
+      "Planned",
+    ]);
+  });
+
+  it("sorts within the status filter and pages the result", async () => {
+    await createItems(mixedItems);
+
+    const res = await agent.get(
+      "/media?sort=rating&status=completed&page=2&perPage=2",
+    );
+
+    expect(titles(res)).toEqual(["Rated 3 old", "Rated 1"]);
+    expect(res.body).toMatchObject({
+      page: 2,
+      perPage: 2,
+      totalItems: 5,
+      totalPages: 3,
+    });
+  });
+
+  it("returns an empty page past the last one", async () => {
+    await createItems(mixedItems);
+
+    const res = await agent.get("/media?sort=rating&page=5&perPage=2");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ items: [], totalItems: 6 });
+  });
+
+  it("moves an item that leaves completed to the unrated group", async () => {
+    await createItems([
+      { title: "Rated 2", status: "completed", rating: 2 },
+      { title: "Rated 4", status: "completed", rating: 4 },
+    ]);
+    const list = await agent.get("/media?sort=rating");
+    const rated4 = (
+      list.body as { items: { id: number; title: string }[] }
+    ).items.find((item) => item.title === "Rated 4");
+    await agent.patch(`/media/${rated4?.id}`).send({ status: "planned" });
+
+    const res = await agent.get("/media?sort=rating");
+
+    expect(titles(res)).toEqual(["Rated 2", "Rated 4"]);
+  });
+
+  it.each([
+    ["sort=title", "sort"],
+    ["sort=Rating", "sort"],
+    ["sort=rating&sort=rating", "sort"],
+    ["sort=rating&order=up", "order"],
+    ["sort=rating&order=DESC", "order"],
+    ["order=asc", "order"],
+  ])("rejects %s with errors.%s", async (query, field) => {
+    const res = await agent.get(`/media?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty(`errors.${field}`);
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);

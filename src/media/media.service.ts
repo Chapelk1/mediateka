@@ -4,7 +4,9 @@ import { prisma } from "../db/prisma.ts";
 import { applyCompletionRule } from "./completion-rule.ts";
 import type {
   CreateMediaInput,
+  MediaSortValue,
   MediaStatusValue,
+  SortOrderValue,
   UpdateMediaInput,
 } from "./media.schema.ts";
 
@@ -27,9 +29,28 @@ export type MediaItem = Prisma.MediaItemGetPayload<{
 
 type ListParams = {
   status?: MediaStatusValue;
+  sort?: MediaSortValue;
+  order?: SortOrderValue;
   page: number;
   perPage: number;
 };
+
+// Newest first; id breaks ties so the order is the same on every request.
+const newestFirst: Prisma.MediaItemOrderByWithRelationInput[] = [
+  { createdAt: "desc" },
+  { id: "desc" },
+];
+
+function listOrderBy(
+  sort: MediaSortValue | undefined,
+  order: SortOrderValue | undefined,
+): Prisma.MediaItemOrderByWithRelationInput[] {
+  if (sort === undefined) {
+    return newestFirst;
+  }
+  // Unrated items go last in both directions.
+  return [{ rating: { sort: order ?? "desc", nulls: "last" } }, ...newestFirst];
+}
 
 type MediaPage = {
   items: MediaItem[];
@@ -41,14 +62,14 @@ type MediaPage = {
 
 export async function list(
   userId: number,
-  { status, page, perPage }: ListParams,
+  { status, sort, order, page, perPage }: ListParams,
 ): Promise<MediaPage> {
   const where = { userId, status };
   const [items, totalItems] = await Promise.all([
     prisma.mediaItem.findMany({
       where,
       select: mediaSelect,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy: listOrderBy(sort, order),
       skip: (page - 1) * perPage,
       take: perPage,
     }),
