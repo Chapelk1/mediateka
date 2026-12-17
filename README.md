@@ -35,6 +35,10 @@ Stack: Node.js 24, Express 5, Prisma 7 with SQLite, Zod 4.
 
    The server listens on `http://localhost:3000` and restarts when a file changes. To use a different port, change `PORT` in `.env`.
 
+## API documentation
+
+With the server running, open [http://localhost:3000/docs](http://localhost:3000/docs). The page lists every endpoint, its input, its responses and its rules. Use "Try it out" to send requests: after `POST /auth/login`, the next requests from the page carry the session cookie. The raw OpenAPI description is at `http://localhost:3000/docs/openapi.yaml` and in `docs/openapi.yaml`.
+
 ## Demo user
 
 | Email              | Password      |

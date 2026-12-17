@@ -1,6 +1,6 @@
 # Spec: API documentation
 
-Status: in progress (see `ROADMAP.md`).
+Status: done (see `ROADMAP.md`).
 
 ## Goal
 
@@ -59,10 +59,11 @@ Done when:
 - Turning `/docs` off in production.
 - Any change to how the existing endpoints behave.
 
-## Open questions
+## Decisions
 
-- **Docs routes in the description**: do `GET /docs` and `GET /docs/openapi.yaml` appear in `docs/openapi.yaml`, and does the sync check count them?
-- **Try it out in production**: with `NODE_ENV=production` the session cookie is `secure`, so a login from the page over plain HTTP does not keep a session. Is that acceptable, or must "Try it out" work there too?
-- **Other paths under `/docs`**: what does `GET /docs/` (trailing slash) or an unknown path such as `GET /docs/x` answer?
-- **Language**: in which language are the summaries and field descriptions written?
-- **Examples**: do request examples use the demo user from `README.md` (`demo@example.com`), or neutral values?
+- **Docs routes in the description**: `GET /docs` and `GET /docs/openapi.yaml` are not in `docs/openapi.yaml`, and the sync check skips routes under `/docs`.
+- **Try it out in production**: acceptable that a login over plain HTTP keeps no session (the cookie is `secure`). The description says so. The cookie does not change.
+- **Other paths under `/docs`**: `GET /docs/` shows the same page. An unknown path such as `GET /docs/x` answers the usual 404 `{"message":"Route not found"}`.
+- **Language**: English.
+- **Examples**: the login example uses the demo user (`demo@example.com`).
+- **413 and 415** from the JSON body parser are described once for the whole API, next to 404 and 500.
