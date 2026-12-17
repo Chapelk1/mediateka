@@ -1,6 +1,6 @@
 # Spec: Filter the media list by type
 
-Status: in progress (see `ROADMAP.md`).
+Status: done (see `ROADMAP.md`).
 
 ## Goal
 
@@ -60,7 +60,9 @@ The server never ignores an invalid `type` and never answers with the unfiltered
 - Filters by rating, title or date.
 - Any change to the status filter, to the sort or to the default list order.
 
-## Open questions
+## Decisions
 
-- **Unknown or misspelled parameter name**: today a query parameter the list does not know (for example `Type=book` or `typ=book`) is ignored, and the answer is the unfiltered list. Should it stay that way, or answer 400?
-- **PRD.md**: should the type filter and its rules go into the Features list and the List section, as the sort by rating did?
+Confirmed on 2026-12-17.
+
+- **Unknown or misspelled parameter name**: stays as today. A query parameter the list does not know (for example `Type=book` or `typ=book`) is ignored, and the answer is the unfiltered list.
+- **PRD.md**: the type filter and its rules are in the Features list and the List section.

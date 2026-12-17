@@ -165,9 +165,15 @@ paths:
         The status filter picks the items; the sort orders them. Sorting does
         not change `totalItems`.
 
-        An unknown `sort` or `order` value (values are case-sensitive), a
-        repeated `sort` or `order`, or `order` without `sort` answers 400 with
-        the parameter as the key in `errors`.
+        With `type`, the list holds only items of that type. The type and
+        status filters apply together: the list holds only the items that
+        match both. The sort orders the filtered items, and `totalItems` and
+        `totalPages` count only the filtered items. When nothing matches, the
+        answer is an empty first page with `totalItems: 0`.
+
+        An unknown `type`, `sort` or `order` value (values are case-sensitive),
+        an empty `type`, a repeated `type`, `sort` or `order`, or `order`
+        without `sort` answers 400 with the parameter as the key in `errors`.
       operationId: listMedia
       security:
         - sessionCookie: []
@@ -177,6 +183,13 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          description: >-
+            Return only items of this type. One type per request; works
+            together with `status`.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           description: >-
